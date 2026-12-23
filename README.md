@@ -29,6 +29,24 @@ flowchart LR
     HALL --> REPORT
 ```
 
+## Public sample in this repository
+
+A sanitized, runnable sample of the approach — fully synthetic cases, no customer data or proprietary test content:
+
+- [`src/eval_harness.py`](src/eval_harness.py) — deterministic checks (required/forbidden terms, citation, escalation, numeric answers), hallucination flags for invented article citations, an LLM-as-judge interface with a transparent offline demo judge, and a CI release gate.
+- [`cases/synthetic_cases.json`](cases/synthetic_cases.json) — 9 synthetic Arabic cases across Labor Law, PDPL, and ZATCA, including cases where the correct behaviour is to escalate to a specialist.
+- [`reports/sample_report.md`](reports/sample_report.md) — generated sample report (9/9 passing, gate PASS).
+- [`tests/test_eval_harness.py`](tests/test_eval_harness.py) — tests proving the gate catches invented citations, missing escalation, and wrong numbers.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — CI runs the tests and the evaluation gate on every push.
+
+Run it yourself:
+
+```bash
+python -m src.eval_harness --cases cases/synthetic_cases.json --report reports/sample_report.md
+```
+
+The CLI exits non-zero when the pass rate drops below the gate threshold, so a pipeline can block a release when reliability regresses. In production the demo judge and synthetic answers are swapped for a model-backed judge and the real advisor behind the same interfaces.
+
 ## My role
 
 Designed and engineered the Python evaluation harness as part of building Bawwab end to end — product, interface, backend, AI advisor, and reliability testing.

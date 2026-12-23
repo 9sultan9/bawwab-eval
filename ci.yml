@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  eval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test runner
+        run: pip install pytest
+      - name: Run harness tests
+        run: python -m pytest tests -q
+      - name: Run synthetic evaluation gate
+        run: >-
+          python -m src.eval_harness
+          --cases cases/synthetic_cases.json
+          --report reports/sample_report.md
+          --threshold 0.9
